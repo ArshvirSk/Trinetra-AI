@@ -1,81 +1,131 @@
-# AI-Powered Smart Traffic & Sustainable Urban Planning
+<!-- Banner: add docs/banner.png here -->
 
-## Overview
+<h1 align="center">Trinetra AI</h1>
 
-This project focuses on leveraging AI and machine learning to optimize urban traffic flow, enhance sustainability, and improve real-time decision-making in smart cities. It integrates IoT, blockchain, and AI-based predictive analytics to provide seamless traffic management, vehicle re-routing, congestion prediction, and intelligent road infrastructure planning.
+<p align="center">Smart-traffic dashboard and routing service: a React/Leaflet front end over a FastAPI backend that predicts congestion, compares routes and flags signal and parking state.</p>
 
-## Key Features
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white" />
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white" />
+  <img alt="Leaflet" src="https://img.shields.io/badge/Maps-Leaflet-199900?logo=leaflet&logoColor=white" />
+</p>
 
-1. **Traffic Congestion Prediction** – Uses AI models to forecast congestion based on real-time and historical data.
-2. **Real-Time Traffic Flow Monitoring** – Displays live traffic conditions using AI-based video analytics and sensor data.
-3. **Vehicle Re-Routing Optimization** – Provides dynamic path suggestions to minimize congestion.
-4. **Smart Traffic Signal Management** – AI-powered adaptive signal timing based on real-time conditions.
-5. **Predictive Maintenance for Roads** – Detects road damage and suggests repairs using AI-driven image processing.
-6. **Sustainable Urban Planning** – Analyzes traffic data to optimize urban infrastructure planning.
-7. **Highway Smart Signboards** – Displays AI-driven dynamic messages to guide traffic efficiently.
-8. **User Profiles & Reward System** – Encourages sustainable behavior through rewards for eco-friendly commuting.
+## What is Trinetra AI?
 
-## Pages to be Built
+Trinetra AI is a traffic-operations dashboard for a smart-city brief: it shows congestion state on a map, lets you route between two places and compare the recommendation against live conditions, and includes views for signals, parking and a commuter profile. The backend resolves places and routes through Google Maps and scores congestion with a small scikit-learn model; the front end is a dark dashboard built on Leaflet.
 
-1. **Dashboard Page**
-   - Live traffic heatmap
-   - Key congestion metrics
-   - Traffic incident reports
-   - AI-driven insights & recommendations
-2. **Smart Traffic Signal Monitoring Page**
-   - Real-time signal timing updates
-   - AI-based adaptive signal changes
-   - Historical signal efficiency analytics
-3. **Re-Routing Page**
-   - AI-based real-time alternate route suggestions
-   - Traffic condition-based road recommendations
-   - Integration with Google Maps/OpenStreetMap APIs
-4. **User Profile & Reward System**
-   - User-based eco-friendly score tracking
-   - Reward points for choosing optimal routes
-   - Gamification leaderboard for sustainable driving
+Built for the HackSpark hackathon.
 
-## Tech Stack
+## Screenshots
 
-### Frontend
+Not included. The dashboard needs the FastAPI backend plus a Google Maps key for any populated view, and the frontend/backend files are currently deleted in the local working copy used for this audit, so no screen could be captured from the committed code without restoring them. Nothing is simulated in this README to fill the gap.
 
-- **React.js** (UI framework)
-- **Tailwind CSS** (Styling)
-- **Recharts** (For data visualization)
+## Features
+
+### Implemented
+
+| Area | What it does | Where |
+| --- | --- | --- |
+| Place resolution | Source/destination text → coordinates via Google Places | `backend/main.py` (`get_coordinates`) |
+| Route lookup | Driving route between two points via Google Directions | `backend/main.py` (`get_route`) |
+| Congestion prediction | `RandomForestRegressor` trained on a small synthetic sample (hour, day, congestion → travel time) | `backend/models/traffic_model.py` |
+| Rerouting service | Alternate-route suggestion service | `backend/services/rerouting_service.py` |
+| Traffic map | Leaflet map view of traffic state | `frontend/src/pages/TrafficMap.jsx` |
+| Routing view | Route request and comparison UI | `frontend/src/pages/Routing.jsx` |
+| Signal & lights views | Signal state and lights map screens | `frontend/src/pages/TrafficSignal.jsx`, `TrafficLightsMap.jsx` |
+| Parking view | Smart parking screen | `frontend/src/pages/SmartParking.jsx` |
+| Commuter profile | User profile and reward-style view | `frontend/src/pages/UserProfile.jsx` |
+| API client | Frontend service layer for backend calls | `frontend/src/services/TrafficService.js`, `frontend/src/api.js` |
+| Datasets | Traffic-flow tensor committed for experimentation | `datasets/pems08.npz` |
+
+### Status / Roadmap
+
+- **The congestion model is a stub.** It fits three hand-written samples at import time; it is a placeholder for a trained model, not a validated predictor. No accuracy figure is claimed.
+- **IoT, blockchain and video analytics are described in the original README but not implemented.** There is no ingestion, ledger or CV code in the repository; they remain roadmap items.
+- **Signal, parking and profile screens are dashboards over static/local state**, not live integrations.
+- The backend requires `GOOGLE_MAPS_API_KEY`; without it the place and route calls return nothing.
+
+## Architecture
+
+```
+HackSpark/                     (GitHub: Trinetra-AI)
+├─ backend/
+│  ├─ main.py                  # FastAPI: health, places, routes
+│  ├─ config.py
+│  ├─ models/traffic_model.py  # RandomForestRegressor (synthetic training data)
+│  ├─ services/rerouting_service.py
+│  └─ requirements.txt         # fastapi, uvicorn, osmnx, networkx, numpy, scikit-learn
+├─ frontend/                   # React + Vite + Leaflet dashboard
+│  └─ src/
+│     ├─ pages/                # Dashboard, Routing, TrafficMap, TrafficSignal,
+│     │                        # TrafficLightsMap, SmartParking, UserProfile
+│     ├─ services/TrafficService.js
+│     └─ api.js
+└─ datasets/pems08.npz
+```
+
+```mermaid
+flowchart LR
+    UI[React dashboard] -->|/route, /predict| API[FastAPI]
+    API --> GM[Google Places + Directions]
+    API --> RF[RandomForest congestion model]
+    UI --> L[Leaflet map tiles]
+```
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React 18, Vite 6, Leaflet, Tailwind-style utility classes |
+| Backend | Python, FastAPI, uvicorn, python-dotenv |
+| ML | scikit-learn `RandomForestRegressor` |
+| Geo | Google Maps Places & Directions APIs, `osmnx`, `networkx` |
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Python 3.10+
+- A Google Maps API key with Places and Directions enabled
 
 ### Backend
 
-- **Node.js** (Server runtime)
-- **Express.js** (Backend framework)
-- **MongoDB/PostgreSQL** (Database for storing traffic data)
-- **Firebase** (Authentication & Storage)
-
-### AI/ML Models & APIs
-
-- **Traffic Congestion Prediction Model** (LSTMs, XGBoost)
-- **Real-Time Object Detection for Road Monitoring** (YOLOv8, OpenCV)
-- **AI-based Vehicle Re-Routing Algorithm** (Dijkstra/A\* pathfinding)
-- **Reinforcement Learning for Smart Traffic Signal Optimization** (Deep Q-Learning)
-- **Predictive Maintenance Model for Roads** (CNN-based pothole detection)
-- **Weather & Traffic API Integrations** (Google Maps API, OpenWeather API)
-- **Blockchain for Secure Traffic Data Management** (Hyperledger Fabric/Ethereum Smart Contracts)
-
-## How to Implement the Project via AI IDE Chat Prompt
-
-To generate the full project automatically, provide the following prompt to an AI-powered coding IDE:
-
-```
-Build a full-stack AI-powered smart traffic and sustainable urban planning application using the following technologies:
-Frontend: React.js + Tailwind CSS + Recharts
-Backend: Node.js + Express.js + MongoDB/PostgreSQL + Firebase
-AI Models: LSTMs for congestion prediction, YOLOv8 for object detection, Deep Q-Learning for smart signal optimization, and CNN for road maintenance analysis.
-APIs: Google Maps API, OpenWeather API
-Pages: Dashboard with real-time traffic heatmap, Smart Traffic Signal Monitoring, AI-based Re-Routing, and User Profile with Rewards.
-Implement blockchain for traffic data integrity.
+```bash
+git clone https://github.com/ArshvirSk/Trinetra-AI.git
+cd Trinetra-AI/backend
+python -m venv .venv
+.venv\Scripts\activate            # Windows; source .venv/bin/activate elsewhere
+pip install -r requirements.txt
+uvicorn main:app --reload         # http://127.0.0.1:8000
 ```
 
-## Future Enhancements
+### Frontend
 
-- AI-driven pedestrian safety measures
-- Integration with autonomous vehicle networks
-- CO2 emission tracking and eco-friendly driving recommendations
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_MAPS_API_KEY` | Places and Directions calls in `backend/main.py` |
+
+The frontend expects the backend on the local dev origin; adjust the base URL in `frontend/src/api.js` if you change the port.
+
+## Status
+
+The routing path (place lookup → directions → congestion estimate) is wired end to end against Google Maps, and the dashboard screens exist. The predictive model, live signal data and the wider IoT/blockchain story are prototypes or plans.
+
+## License
+
+No license file is present in this repository.
+
+---
+
+Built by [Arshvir Singh Kalsi](https://github.com/ArshvirSk)
